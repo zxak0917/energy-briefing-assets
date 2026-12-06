@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>轉傳能源商情戰情圖卡</title>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif; background:#F4F6F9; color:#102A43; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+  .box { background:#fff; border:1px solid #DCE3EC; border-radius:12px; padding:22px 18px; max-width:360px; width:100%; text-align:center; box-shadow:0 2px 10px rgba(16,42,67,0.06); }
+  h1 { margin:0 0 8px; font-size:18px; color:#0B1F3A; }
+  p { margin:0 0 14px; font-size:14px; color:#486581; line-height:1.5; }
+  button { background:#0E2A4F; color:#fff; border:none; border-radius:8px; padding:10px 18px; font-size:14px; font-weight:700; cursor:pointer; display:none; width:100%; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>📤 轉傳 5 頁戰情圖卡</h1>
+  <p id="status">正在載入今日戰情圖卡，請稍候…</p>
+  <button id="retry" onclick="runShare()">重新選擇群組轉傳</button>
+</div>
+<script>
+const LIFF_ID = "2013023510-6DqBxA2L";
+let cachedFlex = null;
+async function runShare() {
+  const st = document.getElementById("status");
+  const btn = document.getElementById("retry");
+  try {
+    if (!cachedFlex) {
+      const params = new URLSearchParams(window.location.search);
+      const file = (params.get("file") || "").replace(/[^a-zA-Z0-9._-]/g, "");
+      if (!file) { st.textContent = "找不到圖卡檔案參數，請從最新晨報卡片重新開啟。"; return; }
+      const resp = await fetch("./daily/" + file);
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      cachedFlex = await resp.json();
+    }
+    if (!liff.isApiAvailable("shareTargetPicker")) {
+      st.textContent = "目前環境不支援群組轉傳，請在 LINE App 內開啟此連結。";
+      return;
+    }
+    const res = await liff.shareTargetPicker([cachedFlex]);
+    if (res) {
+      st.textContent = "✅ 已成功將 5 張戰情圖卡轉傳至指定群組！";
+      setTimeout(() => liff.closeWindow(), 1200);
+    } else {
+      st.textContent = "已取消轉傳，可點擊下方按鈕重新選擇群組。";
+      btn.style.display = "block";
+    }
+  } catch (err) {
+    st.textContent = "轉傳發生異常：" + (err && err.message ? err.message : err);
+    btn.style.display = "block";
+  }
+}
+(async () => {
+  const st = document.getElementById("status");
+  try {
+    await liff.init({ liffId: LIFF_ID });
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: window.location.href }); return; }
+    await runShare();
+  } catch (err) {
+    st.textContent = "LIFF 初始化失敗：" + (err && err.message ? err.message : err);
+  }
+})();
+</script>
+</body>
+</html>
