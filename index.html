@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>每日能源晨報歷史備查庫</title>
+<style>
+  :root { --navy:#0B1F3A; --navy2:#13315C; --gold:#D4A017; --bg:#F4F6F9; --text:#102A43; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  header { background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#fff; padding:20px 16px; border-bottom:4px solid var(--gold); }
+  header .sub { font-size:12.5px; color:#CBD5E1; margin-bottom:4px; }
+  header h1 { margin:0; font-size:21px; font-weight:800; }
+  .toolbar { position:sticky; top:0; z-index:20; background:#fff; padding:12px; border-bottom:1px solid #D9E2EC; }
+  .search-box { width:100%; padding:10px 12px; font-size:14px; border:1px solid #BCCCDC; border-radius:8px; outline:none; }
+  .search-box:focus { border-color:var(--navy); }
+  .months { display:flex; gap:6px; overflow-x:auto; margin-top:10px; padding-bottom:2px; }
+  .m-btn { flex-shrink:0; border:none; background:#F0F4F8; color:var(--navy); font-size:12.5px; font-weight:700; padding:5px 12px; border-radius:999px; cursor:pointer; }
+  .m-btn.active { background:var(--navy); color:#fff; }
+  main { max-width:760px; margin:0 auto; padding:14px 12px 40px; }
+  .card { display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid #DCE3EC; border-radius:10px; padding:14px; margin-bottom:10px; box-shadow:0 1px 4px rgba(16,42,67,0.04); }
+  .card-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+  .dt { font-size:16px; font-weight:800; color:var(--navy); }
+  .pills { display:flex; gap:6px; flex-wrap:wrap; }
+  .pill { font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:6px; background:#E6EEF8; color:#0B1F3A; }
+  .pill.green { background:#DCFCE7; color:#166534; }
+  .pill.gold { background:#FEF3C7; color:#92400E; }
+  .line { margin:4px 0; font-size:13.5px; color:#334E68; }
+  .empty { text-align:center; color:#627D98; padding:32px 12px; font-size:14px; }
+  footer { text-align:center; font-size:12px; color:#627D98; padding:16px; border-top:1px solid #D9E2EC; }
+</style>
+</head>
+<body>
+<header>
+  <div class="sub">能源業務統包與商機開發雷達｜永久存檔備查</div>
+  <h1>📚 每日能源晨報歷史備查庫</h1>
+</header>
+<div class="toolbar">
+  <input id="q" class="search-box" type="search" placeholder="搜尋日期、標案名稱、機關、廠商或議題關鍵字…" oninput="render()">
+  <div id="months" class="months"></div>
+</div>
+<main id="list"><div class="empty">正在載入歷史晨報索引…</div></main>
+<footer>公開媒體與政府電子採購網資料彙整｜AI 輔助研判僅供內部業務參考</footer>
+<script>
+let allRows = [];
+let activeMonth = "ALL";
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function renderMonths() {
+  const months = Array.from(new Set(allRows.map(r => (r.date || "").slice(0, 7)).filter(Boolean)));
+  const box = document.getElementById("months");
+  const btns = ['<button class="m-btn ' + (activeMonth === "ALL" ? "active" : "") + '" onclick="setMonth(\'ALL\')">全部 (' + allRows.length + ')</button>'];
+  for (const m of months) {
+    btns.push('<button class="m-btn ' + (activeMonth === m ? "active" : "") + '" onclick="setMonth(\'' + esc(m) + '\')">' + esc(m) + '</button>');
+  }
+  box.innerHTML = btns.join("");
+}
+function setMonth(m) {
+  activeMonth = m;
+  renderMonths();
+  render();
+}
+function render() {
+  const q = (document.getElementById("q").value || "").trim().toLowerCase();
+  const list = document.getElementById("list");
+  const filtered = allRows.filter(r => {
+    if (activeMonth !== "ALL" && !(r.date || "").startsWith(activeMonth)) return false;
+    if (!q) return true;
+    const hay = [r.date, r.opinion_takeaway, r.tw_tenders_takeaway, r.market_takeaway, ...(r.keywords || [])].join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">查無符合條件的歷史晨報紀錄。</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(r => {
+    const href = "./" + String(r.report_path || "").replace(/^\/+/, "");
+    return '<a class="card" href="' + esc(href) + '">' +
+      '<div class="card-top">' +
+        '<span class="dt">📅 ' + esc(r.date) + ' (週' + esc(r.weekday || "") + ')</span>' +
+        '<span class="pills">' +
+          '<span class="pill">台灣標案 ' + (r.tw_tender_count || 0) + '</span>' +
+          '<span class="pill green">海外商機 ' + (r.global_tender_count || 0) + '</span>' +
+          '<span class="pill gold">主動開發 ' + (r.bd_lead_count || 0) + '</span>' +
+        '</span>' +
+      '</div>' +
+      (r.opinion_takeaway ? '<p class="line"><strong>輿情：</strong>' + esc(r.opinion_takeaway) + '</p>' : '') +
+      (r.tw_tenders_takeaway ? '<p class="line"><strong>標案：</strong>' + esc(r.tw_tenders_takeaway) + '</p>' : '') +
+      (r.market_takeaway ? '<p class="line"><strong>市場：</strong>' + esc(r.market_takeaway) + '</p>' : '') +
+    '</a>';
+  }).join("");
+}
+(async () => {
+  try {
+    const resp = await fetch("./daily/archive_index.json?t=" + Date.now());
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    allRows = await resp.json();
+    if (!Array.isArray(allRows)) allRows = [];
+    renderMonths();
+    render();
+  } catch (e) {
+    document.getElementById("list").innerHTML = '<div class="empty">尚無歷史存檔資料，將於今日推播後自動建立。</div>';
+  }
+})();
+</script>
+</body>
+</html>
