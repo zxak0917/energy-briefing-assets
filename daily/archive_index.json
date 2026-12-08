@@ -1,5 +1,38 @@
 [
   {
+    "date": "2026-12-09",
+    "weekday": "三",
+    "report_path": "daily/2026-12-09_357e9c7017.html",
+    "opinion_takeaway": "中火無煤時程引發朝野攻防，台電加速氣電與電網擴建勢在必行。",
+    "tw_tenders_takeaway": "本日缺乏符合門檻之公共工程標案，建議持續蹲點台電大案先期公告。",
+    "market_takeaway": "重電設備交期續緊繃，綠電轉供維持高檔，表後儲能套利動能充足。",
+    "tw_tender_count": 0,
+    "global_tender_count": 6,
+    "bd_lead_count": 2,
+    "keywords": [
+      "美國",
+      "德州牛頓郡 125 億美元 AI 資料中心及自備燃氣電廠建置案",
+      "馬來西亞",
+      "馬來西亞大型電池儲能系統 (BESS) 專案融資完成案",
+      "大西洋中部資料中心 100MW 氫能發電廠評估與建置案",
+      "冰島",
+      "HVM31 升壓變壓器採購與安裝工程標案",
+      "比利時",
+      "比利時蒂爾特 (Tielt) 與布蘭肯貝赫 (Blankenberge) 模組化",
+      "捷克",
+      "捷克弗拉尼揚至洛沃西采 (Vraňany – Lovosice) 導入 ETCS",
+      "台中電廠減煤與2030無煤時程朝野交鋒",
+      "AI資料中心電力架構與HVDC供電技術升級",
+      "水庫光電與浮式風電示範政策受阻面臨盤整",
+      "Merus Power",
+      "寧德時代 (CATL)",
+      "Bloom Energy",
+      "巴斯夫與寧德時代 (CATL)",
+      "千附精密",
+      "立碁電子"
+    ]
+  },
+  {
     "date": "2026-12-08",
     "weekday": "二",
     "report_path": "daily/2026-12-08_6b45301f5a.html",
